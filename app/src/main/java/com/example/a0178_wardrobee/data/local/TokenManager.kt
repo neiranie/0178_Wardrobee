@@ -1,0 +1,57 @@
+package com.example.a0178_wardrobee.data.local
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
+
+// Menyimpan Access Token, Refresh Token, dan ID pengguna di HP (REQ-AUTH-05)
+class TokenManager(private val context: Context) {
+
+    companion object {
+        private val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        private val USER_ID = stringPreferencesKey("user_id")
+    }
+
+    // Bernilai true selama masih ada token (pengguna masih login)
+    val isLoggedIn: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        !prefs[ACCESS_TOKEN].isNullOrBlank()
+    }
+
+    suspend fun getAccessToken(): String? = context.dataStore.data.first()[ACCESS_TOKEN]
+
+    suspend fun getRefreshToken(): String? = context.dataStore.data.first()[REFRESH_TOKEN]
+
+    // Dipakai untuk nama file jadwal_outfit_<id_user>.txt
+    suspend fun getUserId(): String? = context.dataStore.data.first()[USER_ID]
+
+    // Dipanggil setelah Login atau Register berhasil
+    suspend fun saveSession(accessToken: String, refreshToken: String, userId: String) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN] = accessToken
+            prefs[REFRESH_TOKEN] = refreshToken
+            prefs[USER_ID] = userId
+        }
+    }
+
+    // Dipanggil setelah token berhasil diperbarui (REQ-AUTH-08)
+    suspend fun updateTokens(accessToken: String, refreshToken: String) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN] = accessToken
+            prefs[REFRESH_TOKEN] = refreshToken
+        }
+    }
+
+    // Dipanggil saat Logout atau sesi berakhir (REQ-AUTH-09, REQ-AUTH-10)
+    suspend fun clearSession() {
+        context.dataStore.edit { prefs -> prefs.clear() }
+    }
+}
