@@ -1,7 +1,5 @@
 package com.example.a0178_wardrobee.data.remote
 
-package com.example.a0178_wardrobee.data.remote
-
 import com.example.a0178_wardrobee.data.model.Category
 import com.example.a0178_wardrobee.data.model.Clothes
 import com.example.a0178_wardrobee.data.model.Outfit
