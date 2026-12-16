@@ -26,3 +26,12 @@ Dibuat tanggal 3 Desember 2026
 Dibuat tanggal 6 Desember 2026
 - **Model data** (`f5a9873`, `129f1b4`, `20de308`, `600e1c8`, `143aff8`, `78a75bf`): membuat cetakan data untuk 7 tabel database (pengguna, kategori, pakaian, outfit, jadwal, dan wishlist).
 - **Model login** (`680fb1d`): membuat cetakan data untuk login, daftar akun, dan token.
+
+### Minggu 6 (11–17 Desember 2026)
+Dibuat tanggal 16 Desember 2026
+- **Penyimpanan token** (`KODE1`): menyimpan token login dan ID pengguna di HP.
+- **Endpoint login** (`KODE2`): menambahkan alamat untuk daftar akun, login, refresh token, dan logout.
+- **Endpoint data** (`KODE3`): menambahkan alamat untuk kategori, pakaian, outfit, jadwal, wishlist, dan profil.
+- **Header otomatis** (`KODE4`): setiap permintaan otomatis membawa kunci API dan token.
+- **Perbarui token** (`KODE5`): token yang kedaluwarsa diperbarui otomatis, dan sesi dihapus kalau gagal.
+- **Klien API** (`KODE6`): menyatukan semua bagian koneksi ke Supabase.
