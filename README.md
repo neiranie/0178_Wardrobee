@@ -1,5 +1,7 @@
 ## Progress Mingguan
 
+Minggu dihitung dari Kamis ke Kamis. Kode di dalam kurung adalah kode commit di GitHub.
+
 ### Minggu 1 (6–12 November 2026)
 Dibuat tanggal 11 November 2026
 - **Membuat project** (`4996153`): membuat project baru di Android Studio.
@@ -26,12 +28,24 @@ Dibuat tanggal 3 Desember 2026
 Dibuat tanggal 6 Desember 2026
 - **Model data** (`f5a9873`, `129f1b4`, `20de308`, `600e1c8`, `143aff8`, `78a75bf`): membuat cetakan data untuk 7 tabel database (pengguna, kategori, pakaian, outfit, jadwal, dan wishlist).
 - **Model login** (`680fb1d`): membuat cetakan data untuk login, daftar akun, dan token.
+- **Memperbarui README** (`2d2c35d`): menambahkan progres Minggu 5.
 
 ### Minggu 6 (11–17 Desember 2026)
 Dibuat tanggal 16 Desember 2026
-- **Penyimpanan token** (`KODE1`): menyimpan token login dan ID pengguna di HP.
-- **Endpoint login** (`KODE2`): menambahkan alamat untuk daftar akun, login, refresh token, dan logout.
-- **Endpoint data** (`KODE3`): menambahkan alamat untuk kategori, pakaian, outfit, jadwal, wishlist, dan profil.
-- **Header otomatis** (`KODE4`): setiap permintaan otomatis membawa kunci API dan token.
-- **Perbarui token** (`KODE5`): token yang kedaluwarsa diperbarui otomatis, dan sesi dihapus kalau gagal.
-- **Klien API** (`KODE6`): menyatukan semua bagian koneksi ke Supabase.
+- **Penyimpanan token** (`83b4406`): menyimpan token login dan ID pengguna di HP.
+- **Endpoint login** (`8167653`): menambahkan alamat untuk daftar akun, login, refresh token, dan logout.
+- **Endpoint data** (`ba58b6b`): menambahkan alamat untuk kategori, pakaian, outfit, jadwal, wishlist, dan profil.
+- **Header otomatis** (`3b5b7b5`): setiap permintaan otomatis membawa kunci API dan token.
+- **Perbarui token** (`f814bf8`): token yang kedaluwarsa diperbarui otomatis, dan sesi dihapus kalau gagal.
+- **Klien API** (`dd46aeb`): menyatukan semua bagian koneksi ke Supabase.
+- **Memperbarui README** (`b390569`): menambahkan progres Minggu 6.
+- **Perbaikan build** (`c079d36`): memperbaiki sebagian error pada klien API.
+
+### Minggu 7 (18–24 Desember 2026)
+Dibuat tanggal 24 Desember 2026
+- **Perbaikan BuildConfig** (`KODE`): mengaktifkan BuildConfig supaya alamat dan kunci Supabase terbaca.
+- **Validasi input** (`KODE`): mengecek nama, email, dan password sebelum dikirim.
+- **Repository login** (`KODE`): mengatur daftar akun, login, logout, dan pengambilan profil.
+- **Wadah objek** (`KODE`): membuat objek koneksi sekali dan memakainya bersama di semua layar.
+- **Login** (`KODE`, `KODE`): membuat ViewModel dan layar Login.
+- **Register** (`KODE`): membuat ViewModel Register.
