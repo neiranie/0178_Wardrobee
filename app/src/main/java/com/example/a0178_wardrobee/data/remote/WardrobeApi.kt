@@ -18,6 +18,7 @@ import retrofit2.http.Query
 
 // Endpoint REST Supabase (SRS 4.4).
 // Filter ditulis dengan format Supabase, contoh: id = "eq.5", nama = "ilike.*kaos*".
+// Parameter bernilai null tidak ikut dikirim.
 // Saat mengubah data, kirim data dengan id = null, karena kolom id tidak boleh diubah.
 interface WardrobeApi {
 
@@ -39,6 +40,7 @@ interface WardrobeApi {
     // ----- Kategori -----
     @GET("rest/v1/categories")
     suspend fun getCategories(
+        @Query("id") id: String? = null,
         @Query("order") order: String = "nama.asc"
     ): Response<List<Category>>
 
@@ -57,6 +59,7 @@ interface WardrobeApi {
     // ----- Pakaian -----
     @GET("rest/v1/clothes")
     suspend fun getClothes(
+        @Query("id") id: String? = null,
         @Query("select") select: String = "*,categories(nama)",
         @Query("nama") nama: String? = null,
         @Query("order") order: String = "nama.asc"
@@ -77,6 +80,7 @@ interface WardrobeApi {
     // ----- Outfit -----
     @GET("rest/v1/outfits")
     suspend fun getOutfits(
+        @Query("id") id: String? = null,
         @Query("select") select: String = "*,outfit_items(*,clothes(*,categories(nama)))",
         @Query("order") order: String = "nama.asc"
     ): Response<List<Outfit>>
@@ -103,9 +107,11 @@ interface WardrobeApi {
     suspend fun deleteOutfitItems(@Query("outfit_id") outfitId: String): Response<Unit>
 
     // ----- Jadwal Outfit -----
+    // select mengambil nama outfit dan nama pakaiannya sekaligus (dipakai juga untuk file)
     @GET("rest/v1/schedules")
     suspend fun getSchedules(
-        @Query("select") select: String = "*,outfits(nama)",
+        @Query("id") id: String? = null,
+        @Query("select") select: String = "*,outfits(nama,outfit_items(clothes(nama)))",
         @Query("tanggal") tanggal: String? = null,
         @Query("order") order: String = "tanggal.asc"
     ): Response<List<Schedule>>
@@ -125,6 +131,7 @@ interface WardrobeApi {
     // ----- Wishlist -----
     @GET("rest/v1/wishlists")
     suspend fun getWishlists(
+        @Query("id") id: String? = null,
         @Query("order") order: String = "created_at.desc"
     ): Response<List<Wishlist>>
 

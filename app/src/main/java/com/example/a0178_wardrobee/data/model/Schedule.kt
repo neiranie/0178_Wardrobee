@@ -6,14 +6,29 @@ import com.google.gson.annotations.SerializedName
 data class Schedule(
     val id: Long? = null,
     @SerializedName("outfit_id") val outfitId: Long,
-    val tanggal: String, // format: yyyy-MM-dd, contoh 2026-12-01
+    val tanggal: String, // format yyyy-MM-dd, contoh 2026-12-01
     val acara: String,
     val catatan: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
-    // Nama outfit, diambil bersama data jadwal (REQ-SCH-02)
+    // Nama outfit dan pakaian di dalamnya, diambil bersama data jadwal
     val outfits: OutfitName? = null
 )
 
+// Ringkasan outfit untuk jadwal: nama outfit dan daftar pakaiannya
 data class OutfitName(
+    val nama: String,
+    @SerializedName("outfit_items") val outfitItems: List<ScheduleItem>? = null
+) {
+    // Gabungan nama pakaian, contoh: "Kemeja Putih, Celana Hitam"
+    val clothesNames: String
+        get() = outfitItems.orEmpty().mapNotNull { it.clothes?.nama }.joinToString(", ")
+}
+
+// Satu pakaian di dalam outfit (hanya namanya)
+data class ScheduleItem(
+    val clothes: ClothesNameOnly? = null
+)
+
+data class ClothesNameOnly(
     val nama: String
 )

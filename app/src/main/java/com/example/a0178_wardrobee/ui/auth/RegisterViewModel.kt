@@ -9,6 +9,7 @@ import com.example.a0178_wardrobee.data.repository.AuthRepository
 import com.example.a0178_wardrobee.util.Validation
 import kotlinx.coroutines.launch
 
+// Isi form Register dan statusnya
 data class RegisterUiState(
     val nama: String = "",
     val email: String = "",
@@ -38,6 +39,7 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         uiState = uiState.copy(password = value, passwordError = null, errorMessage = null)
     }
 
+    // Cek form, lalu daftarkan akun baru (role otomatis User)
     fun register() {
         val namaError = Validation.validateName(uiState.nama)
         val emailError = Validation.validateEmail(uiState.email)

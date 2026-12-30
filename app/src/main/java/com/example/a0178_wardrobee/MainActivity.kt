@@ -4,44 +4,33 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.a0178_wardrobee.ui.theme._0178_WardrobeeTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.a0178_wardrobee.ui.navigation.AppNavHost
+import com.example.a0178_wardrobee.ui.theme.WardrobeeTheme
 
+// Activity utama: membaca status login lalu menampilkan halaman yang sesuai
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val container = (application as WardrobeeApp).container
+
         setContent {
-            _0178_WardrobeeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+            WardrobeeTheme {
+                val isLoggedIn by container.tokenManager.isLoggedIn.collectAsState(initial = null)
+                val sessionExpired by container.tokenManager.sessionExpired.collectAsState()
+
+                // Tunggu sampai status login selesai dibaca dari DataStore
+                isLoggedIn?.let { loggedIn ->
+                    AppNavHost(
+                        isLoggedIn = loggedIn,
+                        sessionExpired = sessionExpired,
+                        onSessionExpiredShown = container.tokenManager::resetSessionExpired
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    _0178_WardrobeeTheme {
-        Greeting("Android")
     }
 }

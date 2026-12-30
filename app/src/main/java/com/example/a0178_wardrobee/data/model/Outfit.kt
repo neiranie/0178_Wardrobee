@@ -9,7 +9,7 @@ data class Outfit(
     val tema: String,
     val catatan: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
-    // Daftar pakaian di dalam outfit (REQ-OUT-02)
+    // Daftar pakaian di dalam outfit
     @SerializedName("outfit_items") val outfitItems: List<OutfitItem>? = null
 )
 
@@ -21,7 +21,7 @@ data class OutfitItem(
     val clothes: Clothes? = null
 )
 
-// Pilihan tema sesuai REQ-OUT-06
+// Pilihan tema outfit
 object OutfitTheme {
     val all = listOf("Campus", "Hangout", "Formal", "Wedding", "Casual")
 }

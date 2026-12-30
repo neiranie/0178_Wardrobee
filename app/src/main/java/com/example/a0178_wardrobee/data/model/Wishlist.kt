@@ -11,7 +11,7 @@ data class Wishlist(
     @SerializedName("created_at") val createdAt: String? = null
 )
 
-// Pilihan status sesuai REQ-WSH-06
+// Pilihan status wishlist
 object WishlistStatus {
     const val WANTED = "Wanted"
     const val BOUGHT = "Bought"

@@ -43,6 +43,8 @@ class TokenAuthenticator(
             val newRefresh = result.body()?.refreshToken
 
             if (!result.isSuccessful || newAccess == null || newRefresh == null) {
+                // Tandai sesi berakhir supaya aplikasi menampilkan "Session expired"
+                tokenManager.markSessionExpired()
                 runBlocking { tokenManager.clearSession() }
                 return null
             }

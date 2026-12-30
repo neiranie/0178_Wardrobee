@@ -10,7 +10,7 @@ data class Clothes(
     val warna: String,
     val ukuran: String,
     @SerializedName("created_at") val createdAt: String? = null,
-    // Nama kategori, diambil bersama data pakaian (REQ-CLO-02)
+    // Nama kategori, diambil bersama data pakaian
     val categories: CategoryName? = null
 )
 

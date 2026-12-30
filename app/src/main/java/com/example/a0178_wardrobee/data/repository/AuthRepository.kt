@@ -54,6 +54,7 @@ class AuthRepository(
 
             if (response.isSuccessful && accessToken != null && refreshToken != null && userId != null) {
                 tokenManager.saveSession(accessToken, refreshToken, userId)
+                tokenManager.resetSessionExpired()
                 Result.success(Unit)
             } else if (response.code() == 400) {
                 Result.failure(Exception("Incorrect email or password"))
@@ -77,22 +78,14 @@ class AuthRepository(
         tokenManager.clearSession()
     }
 
+    // ID pengguna yang sedang login
+    suspend fun getUserId(): String? = tokenManager.getUserId()
+
     // Mengambil profil pengguna yang sedang login (nama, email, role)
     suspend fun getMyProfile(): Result<Profile> {
-        return try {
-            val userId = tokenManager.getUserId()
-                ?: return Result.failure(Exception("Session expired"))
-            val response = wardrobeApi.getProfile("eq.$userId")
-            val profile = response.body()?.firstOrNull()
-            if (response.isSuccessful && profile != null) {
-                Result.success(profile)
-            } else {
-                Result.failure(Exception("Failed to load profile"))
-            }
-        } catch (e: IOException) {
-            Result.failure(Exception("No internet connection"))
-        } catch (e: Exception) {
-            Result.failure(Exception("Failed to load profile"))
-        }
+        val userId = tokenManager.getUserId()
+            ?: return Result.failure(Exception("Session expired"))
+        return apiCall("Failed to load profile") { wardrobeApi.getProfile("eq.$userId") }
+            .mapCatching { it.firstOrNull() ?: throw Exception("Failed to load profile") }
     }
 }

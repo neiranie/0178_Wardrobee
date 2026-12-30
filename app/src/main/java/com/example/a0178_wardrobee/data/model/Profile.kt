@@ -10,6 +10,7 @@ data class Profile(
     val role: String,
     @SerializedName("created_at") val createdAt: String? = null
 ) {
+    // true kalau role pengguna adalah Admin
     val isAdmin: Boolean
         get() = role == "admin"
 }

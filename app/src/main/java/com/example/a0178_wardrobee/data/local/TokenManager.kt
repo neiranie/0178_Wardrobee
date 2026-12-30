@@ -7,6 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -26,14 +29,27 @@ class TokenManager(private val context: Context) {
         !prefs[ACCESS_TOKEN].isNullOrBlank()
     }
 
+    // Bernilai true kalau sesi berakhir karena token tidak bisa diperbarui (bukan karena Logout).
+    // Dipakai untuk menampilkan pesan "Session expired" (REQ-AUTH-09)
+    private val _sessionExpired = MutableStateFlow(false)
+    val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
+
+    fun markSessionExpired() {
+        _sessionExpired.value = true
+    }
+
+    fun resetSessionExpired() {
+        _sessionExpired.value = false
+    }
+
     suspend fun getAccessToken(): String? = context.dataStore.data.first()[ACCESS_TOKEN]
 
     suspend fun getRefreshToken(): String? = context.dataStore.data.first()[REFRESH_TOKEN]
 
-    // Dipakai untuk nama file jadwal_outfit_<id_user>.txt
+    // Dipakai untuk nama file jadwal_outfit_<id_user>.txt dan menandai akun sendiri
     suspend fun getUserId(): String? = context.dataStore.data.first()[USER_ID]
 
-    // Dipanggil setelah Login atau Register berhasil
+    // Dipanggil setelah Login berhasil
     suspend fun saveSession(accessToken: String, refreshToken: String, userId: String) {
         context.dataStore.edit { prefs ->
             prefs[ACCESS_TOKEN] = accessToken

@@ -2,7 +2,8 @@ package com.example.a0178_wardrobee.util
 
 import android.util.Patterns
 
-// Pengecekan isi form sebelum data dikirim ke server
+// Pengecekan isi form sebelum data dikirim ke server.
+// Setiap fungsi mengembalikan pesan error, atau null kalau isinya sudah benar.
 object Validation {
 
     fun validateName(nama: String): String? =
@@ -21,7 +22,18 @@ object Validation {
         else -> null
     }
 
-    // Untuk Login: cukup dicek tidak kosong
+    // Untuk kolom wajib lain, contoh: validateRequired(warna, "Color")
     fun validateRequired(value: String, fieldName: String): String? =
         if (value.isBlank()) "$fieldName is required" else null
+
+    // Untuk harga wishlist: wajib, berupa angka, dan tidak boleh negatif
+    fun validatePrice(harga: String): String? {
+        val value = harga.trim().toDoubleOrNull()
+        return when {
+            harga.isBlank() -> "Price is required"
+            value == null -> "Price must be a number"
+            value < 0 -> "Price cannot be negative"
+            else -> null
+        }
+    }
 }
