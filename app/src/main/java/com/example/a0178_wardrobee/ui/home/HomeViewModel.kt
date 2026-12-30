@@ -39,9 +39,11 @@ class HomeViewModel(
     private val wishlistRepository: WishlistRepository
 ) : ViewModel() {
 
+    // Data Home saat ini
     var uiState by mutableStateOf(HomeUiState())
         private set
 
+    // Mengambil semua data yang ditampilkan di Home
     fun loadHome() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true, errorMessage = null)
@@ -54,6 +56,7 @@ class HomeViewModel(
             val categories = async { categoryRepository.getCategories() }
             val wishlists = async { wishlistRepository.getWishlists() }
 
+            // await: menunggu hasil dari proses async di atas
             val profileResult = profile.await()
             uiState = HomeUiState(
                 profile = profileResult.getOrNull(),

@@ -6,6 +6,7 @@ import com.example.a0178_wardrobee.data.remote.WardrobeApi
 // CRUD Kategori
 class CategoryRepository(private val api: WardrobeApi) {
 
+    // Mengambil semua kategori milik pengguna
     suspend fun getCategories(): Result<List<Category>> =
         apiCall("Failed to load categories") { api.getCategories() }
 
@@ -15,6 +16,7 @@ class CategoryRepository(private val api: WardrobeApi) {
             api.addCategory(Category(nama = nama))
         }
 
+    // Mengubah nama kategori, nama baru juga tidak boleh sama dengan kategori lain
     suspend fun updateCategory(id: Long, nama: String): Result<Unit> =
         apiCall("Failed to update category", onConflict = { "Category already exists" }) {
             api.updateCategory("eq.$id", Category(nama = nama))

@@ -11,16 +11,21 @@ class AuthInterceptor(
     private val apiKey: String
 ) : Interceptor {
 
+    // Dijalankan otomatis sebelum setiap permintaan dikirim ke server
     override fun intercept(chain: Interceptor.Chain): Response {
+        // Ambil Access Token yang tersimpan
         val token = runBlocking { tokenManager.getAccessToken() }
 
+        // apikey wajib ada di setiap permintaan ke Supabase
         val builder = chain.request().newBuilder()
             .header("apikey", apiKey)
 
+        // Authorization hanya ditambahkan jika pengguna sudah login
         if (!token.isNullOrBlank()) {
             builder.header("Authorization", "Bearer $token")
         }
 
+        // Lanjutkan permintaan dengan header yang sudah ditambahkan
         return chain.proceed(builder.build())
     }
 }

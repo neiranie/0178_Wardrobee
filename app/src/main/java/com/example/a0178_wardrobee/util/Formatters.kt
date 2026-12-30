@@ -2,6 +2,7 @@ package com.example.a0178_wardrobee.util
 
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -12,9 +13,30 @@ object Formatters {
     // Format tanggal di database Supabase, contoh: 2026-12-30
     private const val DB_PATTERN = "yyyy-MM-dd"
 
-    // Tanggal hari ini dalam format database
+    // Tanggal hari ini dalam format database (zona waktu HP)
     fun today(): String =
         SimpleDateFormat(DB_PATTERN, Locale.US).format(Date())
+
+    // Tanggal besok dalam format database
+    fun tomorrow(): String = daysFromToday(1)
+
+    // Batas terjauh tanggal jadwal: 31 Desember tahun depan, contoh: hari ini 2026-12-30 -> 2027-12-31.
+    // Dipilih akhir tahun (bukan tepat 365 hari) supaya di kalender tidak ada tanggal
+    // yang tiba-tiba tidak bisa dipilih di tengah bulan Desember tahun depan.
+    fun maxScheduleDate(): String = "${maxScheduleYear()}-12-31"
+
+    // Tahun terakhir yang boleh dipilih untuk jadwal (tahun ini + 1)
+    fun maxScheduleYear(): Int = currentYear() + 1
+
+    // Tahun sekarang menurut jam HP, contoh: 2026
+    fun currentYear(): Int = Calendar.getInstance().get(Calendar.YEAR)
+
+    // Tanggal n hari dari hari ini, contoh: daysFromToday(1) = besok
+    private fun daysFromToday(days: Int): String {
+        val calendar = Calendar.getInstance()
+        calendar.add(Calendar.DAY_OF_YEAR, days)
+        return SimpleDateFormat(DB_PATTERN, Locale.US).format(calendar.time)
+    }
 
     // DatePicker mengembalikan waktu dalam milidetik (zona UTC), diubah ke yyyy-MM-dd
     fun millisToDbDate(millis: Long): String =
@@ -22,7 +44,7 @@ object Formatters {
             timeZone = TimeZone.getTimeZone("UTC")
         }.format(Date(millis))
 
-    // Kebalikan dari millisToDbDate, dipakai untuk mengisi DatePicker saat edit jadwal
+    // Kebalikan dari millisToDbDate, dipakai untuk mengisi DatePicker dan membatasi pilihan tanggal
     fun dbDateToMillis(date: String): Long? = try {
         SimpleDateFormat(DB_PATTERN, Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
@@ -32,11 +54,20 @@ object Formatters {
     }
 
     // Tanggal untuk ditampilkan, contoh: Wed, 30 Dec 2026
-    fun displayDate(date: String): String = try {
+    fun displayDate(date: String): String = format(date, "EEE, dd MMM yyyy") ?: date
+
+    // Angka tanggal saja, contoh: 30 (untuk kotak tanggal di daftar jadwal)
+    fun dayOfMonth(date: String): String = format(date, "dd") ?: "-"
+
+    // Nama bulan singkat, contoh: DEC
+    fun monthShort(date: String): String = format(date, "MMM")?.uppercase(Locale.US) ?: "-"
+
+    // Mengubah yyyy-MM-dd ke pola lain. Mengembalikan null kalau tanggal tidak valid
+    private fun format(date: String, pattern: String): String? = try {
         val parsed = SimpleDateFormat(DB_PATTERN, Locale.US).parse(date)
-        if (parsed == null) date else SimpleDateFormat("EEE, dd MMM yyyy", Locale.US).format(parsed)
+        parsed?.let { SimpleDateFormat(pattern, Locale.US).format(it) }
     } catch (e: Exception) {
-        date
+        null
     }
 
     // Harga dalam Rupiah, contoh: Rp 150.000

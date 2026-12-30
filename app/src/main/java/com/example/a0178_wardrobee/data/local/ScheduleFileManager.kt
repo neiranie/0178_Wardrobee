@@ -11,12 +11,15 @@ import java.io.File
 // Format satu baris: tanggal | acara | nama outfit | pakaian 1, pakaian 2
 class ScheduleFileManager(private val context: Context) {
 
+    // Menentukan lokasi file jadwal milik pengguna tertentu
     private fun getFile(userId: String): File =
         File(context.filesDir, "jadwal_outfit_$userId.txt")
 
     // Menulis semua jadwal ke file (isi lama diganti)
     suspend fun saveSchedules(userId: String, schedules: List<Schedule>) {
+        // Dispatchers.IO: proses baca/tulis file dijalankan di thread terpisah supaya aplikasi tidak macet
         withContext(Dispatchers.IO) {
+            // Ubah setiap jadwal menjadi satu baris teks
             val lines = schedules.joinToString("\n") { schedule ->
                 val outfitName = schedule.outfits?.nama ?: "-"
                 val clothesNames = schedule.outfits?.clothesNames?.ifBlank { "-" } ?: "-"

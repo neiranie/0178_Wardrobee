@@ -1,6 +1,7 @@
 package com.example.a0178_wardrobee.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DateRange
@@ -26,18 +29,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0178_wardrobee.ui.AppViewModelProvider
+import com.example.a0178_wardrobee.ui.components.Chip
+import com.example.a0178_wardrobee.ui.components.comicSurface
+import com.example.a0178_wardrobee.ui.components.inkBottomLine
+import com.example.a0178_wardrobee.ui.components.IconBox
 import com.example.a0178_wardrobee.ui.components.LoadingState
+import com.example.a0178_wardrobee.ui.components.SectionTitle
 import com.example.a0178_wardrobee.ui.components.WhiteCard
-import com.example.a0178_wardrobee.ui.theme.Blue500
+import com.example.a0178_wardrobee.ui.theme.Blue600
 import com.example.a0178_wardrobee.ui.theme.Blue700
+import com.example.a0178_wardrobee.ui.theme.Dimens
+import com.example.a0178_wardrobee.ui.theme.HeaderGradient
+import com.example.a0178_wardrobee.ui.theme.TextDark
+import com.example.a0178_wardrobee.ui.theme.TextGray
+import com.example.a0178_wardrobee.util.Formatters
 
 // Layar Home (menu bawah: Home)
 @Composable
@@ -64,153 +77,206 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        // ----- Header biru: sapaan dan outfit hari ini -----
+        // ----- Header biru: tanggal hari ini, sapaan, huruf awal nama, dan role -----
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(listOf(Blue500, Blue700)),
-                    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
-                )
+                .background(HeaderGradient, Dimens.HeaderShape)
+                .inkBottomLine()
                 .statusBarsPadding()
-                .padding(20.dp)
+                .padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = Dimens.HeaderTopSpacing,
+                    bottom = 24.dp
+                )
         ) {
             Column {
-                Text(text = "Hello,", color = Color.White.copy(alpha = 0.85f))
-                Text(
-                    text = state.profile?.nama ?: "-",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = Formatters.displayDate(Formatters.today()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
+                        Text(
+                            text = "Hello, ${state.profile?.nama ?: "-"}",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    // Lingkaran putih berisi huruf awal nama
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(52.dp)
+                            .comicSurface(shape = CircleShape, shadowOffset = Dimens.SmallShadowOffset)
+                    ) {
+                        Text(
+                            text = state.profile?.nama?.take(1)?.uppercase() ?: "?",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Blue600
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Chip(
                     text = if (state.profile?.isAdmin == true) "Admin" else "User",
-                    color = Color.White.copy(alpha = 0.85f),
-                    style = MaterialTheme.typography.bodySmall
+                    background = Color.White,
+                    textColor = Blue700
                 )
                 state.errorMessage?.let {
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(text = it, color = Color.White, style = MaterialTheme.typography.bodySmall)
                 }
+            }
+        }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Kotak transparan berisi outfit hari ini
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
-                        .padding(14.dp)
-                ) {
-                    Row {
-                        Icon(Icons.Filled.DateRange, contentDescription = null, tint = Color.White)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Today's Outfit", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    if (state.todaySchedules.isEmpty()) {
-                        Text(text = "No outfit planned for today", color = Color.White.copy(alpha = 0.9f))
-                    } else {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
+            modifier = Modifier.padding(Dimens.ScreenPadding)
+        ) {
+            // ----- Kartu outfit hari ini -----
+            WhiteCard(onClick = onOpenSchedule) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBox(icon = Icons.Filled.DateRange)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Today's Outfit",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextDark,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Chip(text = "${state.todaySchedules.size} planned")
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                if (state.todaySchedules.isEmpty()) {
+                    Text(
+                        text = "No outfit planned for today",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextGray
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         state.todaySchedules.forEach { schedule ->
-                            Text(
-                                text = "${schedule.acara}: ${schedule.outfits?.nama ?: "-"}",
-                                color = Color.White,
-                                fontWeight = FontWeight.Medium
-                            )
-                            val clothes = schedule.outfits?.clothesNames.orEmpty()
-                            if (clothes.isNotBlank()) {
+                            Column {
                                 Text(
-                                    text = clothes,
-                                    color = Color.White.copy(alpha = 0.85f),
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = "${schedule.acara}: ${schedule.outfits?.nama ?: "-"}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextDark
                                 )
+                                val clothes = schedule.outfits?.clothesNames.orEmpty()
+                                if (clothes.isNotBlank()) {
+                                    Text(
+                                        text = clothes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextGray
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // ----- Menu ringkasan berbentuk kartu (2 kolom) -----
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row {
-                MenuCard(
+            // ----- Ringkasan data dalam kartu 2 kolom -----
+            Spacer(modifier = Modifier.height(4.dp))
+            SectionTitle("My Wardrobe")
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)) {
+                StatCard(
                     title = "Clothes",
-                    subtitle = "${state.clothesCount} items",
+                    count = state.clothesCount,
                     icon = Icons.AutoMirrored.Filled.List,
                     onClick = onOpenClothes,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                MenuCard(
+                StatCard(
                     title = "Outfits",
-                    subtitle = "${state.outfitCount} outfits",
+                    count = state.outfitCount,
                     icon = Icons.Filled.Favorite,
                     onClick = onOpenOutfits,
                     modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Row {
-                MenuCard(
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)) {
+                StatCard(
                     title = "Categories",
-                    subtitle = "${state.categoryCount} categories",
+                    count = state.categoryCount,
                     icon = Icons.Filled.Menu,
                     onClick = onOpenCategories,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                MenuCard(
+                StatCard(
                     title = "Wishlist",
-                    subtitle = "${state.wishlistCount} items",
+                    count = state.wishlistCount,
                     icon = Icons.Filled.ShoppingCart,
                     onClick = onOpenWishlist,
                     modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Row {
-                MenuCard(
-                    title = "Schedule",
-                    subtitle = "Plan your outfits",
-                    icon = Icons.Filled.DateRange,
-                    onClick = onOpenSchedule,
-                    modifier = Modifier.weight(1f)
+
+            // ----- Menu cepat (lebar penuh) -----
+            Spacer(modifier = Modifier.height(4.dp))
+            SectionTitle("Quick Menu")
+            MenuRow(
+                title = "Plan Schedule",
+                subtitle = "Choose an outfit for a date",
+                icon = Icons.Filled.DateRange,
+                onClick = onOpenSchedule
+            )
+            // Menu Manage Users hanya untuk Admin
+            if (state.profile?.isAdmin == true) {
+                MenuRow(
+                    title = "Manage Users",
+                    subtitle = "Change user roles",
+                    icon = Icons.Filled.AccountCircle,
+                    onClick = onOpenManageUsers
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                // Menu Manage Users hanya untuk Admin
-                if (state.profile?.isAdmin == true) {
-                    MenuCard(
-                        title = "Manage Users",
-                        subtitle = "Change user roles",
-                        icon = Icons.Filled.AccountCircle,
-                        onClick = onOpenManageUsers,
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
             }
         }
     }
 }
 
-// Kartu menu dengan ikon, judul, dan keterangan
+// Kartu ringkasan: ikon, jumlah data (biru besar), dan nama menu
 @Composable
-private fun MenuCard(
+private fun StatCard(
     title: String,
-    subtitle: String,
+    count: Int,
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     WhiteCard(modifier = modifier, onClick = onClick) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(text = title, fontWeight = FontWeight.SemiBold)
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        IconBox(icon = icon)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(text = count.toString(), style = MaterialTheme.typography.headlineSmall, color = Blue600)
+        Text(text = title, style = MaterialTheme.typography.bodyMedium, color = TextGray)
+    }
+}
+
+// Baris menu lebar penuh: ikon, judul, keterangan, dan panah ke kanan
+@Composable
+private fun MenuRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit
+) {
+    WhiteCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBox(icon = icon)
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium, color = TextDark)
+                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = TextGray)
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = TextDark
+            )
+        }
     }
 }

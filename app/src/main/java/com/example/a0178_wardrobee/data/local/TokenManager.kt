@@ -13,12 +13,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
+// DataStore: penyimpanan kecil di HP, data tetap ada walau aplikasi ditutup
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
 
 // Menyimpan Access Token, Refresh Token, dan ID pengguna di HP (REQ-AUTH-05)
 class TokenManager(private val context: Context) {
 
     companion object {
+        // Kunci (nama) untuk setiap data yang disimpan
         private val ACCESS_TOKEN = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         private val USER_ID = stringPreferencesKey("user_id")
@@ -34,16 +36,20 @@ class TokenManager(private val context: Context) {
     private val _sessionExpired = MutableStateFlow(false)
     val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
 
+    // Dipanggil TokenAuthenticator saat Refresh Token ditolak server
     fun markSessionExpired() {
         _sessionExpired.value = true
     }
 
+    // Dipanggil setelah pesan "Session expired" ditampilkan
     fun resetSessionExpired() {
         _sessionExpired.value = false
     }
 
+    // Mengambil Access Token yang tersimpan (null jika belum login)
     suspend fun getAccessToken(): String? = context.dataStore.data.first()[ACCESS_TOKEN]
 
+    // Mengambil Refresh Token yang tersimpan (null jika belum login)
     suspend fun getRefreshToken(): String? = context.dataStore.data.first()[REFRESH_TOKEN]
 
     // Dipakai untuk nama file jadwal_outfit_<id_user>.txt dan menandai akun sendiri

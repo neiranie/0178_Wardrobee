@@ -15,12 +15,14 @@ class TokenAuthenticator(
     private val refreshApi: AuthApi
 ) : Authenticator {
 
+    // Dijalankan otomatis oleh OkHttp setiap kali server membalas 401 (token tidak berlaku)
     override fun authenticate(route: Route?, response: Response): Request? {
         // Login yang gagal tidak perlu diulang
         if (response.request.url.encodedPath.startsWith("/auth/v1/token")) return null
         // Sudah pernah dicoba sekali, jangan diulang terus
         if (response.priorResponse != null) return null
 
+        // synchronized: hanya satu permintaan yang memperbarui token dalam satu waktu
         synchronized(this) {
             val failedToken = response.request.header("Authorization")?.removePrefix("Bearer ")
             val currentToken = runBlocking { tokenManager.getAccessToken() }
@@ -30,6 +32,7 @@ class TokenAuthenticator(
                 return withToken(response.request, currentToken)
             }
 
+            // Tidak ada Refresh Token: tidak bisa diperbarui
             val refreshToken = runBlocking { tokenManager.getRefreshToken() } ?: return null
 
             val result = try {
@@ -49,11 +52,13 @@ class TokenAuthenticator(
                 return null
             }
 
+            // Simpan token baru, lalu ulangi permintaan dengan token baru
             runBlocking { tokenManager.updateTokens(newAccess, newRefresh) }
             return withToken(response.request, newAccess)
         }
     }
 
+    // Membuat ulang permintaan dengan header Authorization yang baru
     private fun withToken(request: Request, token: String): Request =
         request.newBuilder()
             .header("Authorization", "Bearer $token")

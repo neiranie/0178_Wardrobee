@@ -21,6 +21,7 @@ data class OutfitFormState(
     val allClothes: List<Clothes> = emptyList(),
     val namaError: String? = null,
     val temaError: String? = null,
+    val catatanError: String? = null,
     val clothesError: String? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
@@ -34,12 +35,16 @@ class OutfitFormViewModel(
     private val clothesRepository: ClothesRepository
 ) : ViewModel() {
 
+    // Isi form saat ini
     var state by mutableStateOf(OutfitFormState())
         private set
 
+    // id outfit yang sedang diubah (null jika tambah baru)
     private var editId: Long? = null
+    // Penanda supaya data tidak diambil ulang saat layar diputar
     private var loaded = false
 
+    // id null = tambah outfit, id terisi = ambil data outfit untuk diubah
     fun load(id: Long?) {
         if (loaded) return
         loaded = true
@@ -70,16 +75,19 @@ class OutfitFormViewModel(
         }
     }
 
+    // Dipanggil saat kolom nama diketik
     fun onNamaChange(value: String) {
         state = state.copy(nama = value, namaError = null)
     }
 
+    // Dipanggil saat tema dipilih
     fun onTemaChange(value: String) {
         state = state.copy(tema = value, temaError = null)
     }
 
+    // Dipanggil saat kolom catatan diketik (catatan boleh kosong)
     fun onCatatanChange(value: String) {
-        state = state.copy(catatan = value)
+        state = state.copy(catatan = value, catatanError = null)
     }
 
     // Centang atau hapus centang satu pakaian
@@ -91,13 +99,23 @@ class OutfitFormViewModel(
         )
     }
 
+    // Cek form, lalu tambah atau ubah outfit beserta pakaiannya
     fun save() {
-        val namaError = Validation.validateRequired(state.nama, "Name")
-        val temaError = if (state.tema == null) "Theme is required" else null
-        val clothesError = if (state.selectedClothesIds.isEmpty()) "Select at least one clothes" else null
+        // Cegah klik berulang saat data masih dikirim
+        if (state.isSaving) return
 
-        if (namaError != null || temaError != null || clothesError != null) {
-            state = state.copy(namaError = namaError, temaError = temaError, clothesError = clothesError)
+        val namaError = Validation.validateText(state.nama, "Outfit name", Validation.NAME_MAX)
+        val temaError = if (state.tema == null) "Theme is required" else null
+        val catatanError = Validation.validateOptional(state.catatan, "Notes", Validation.NOTES_MAX)
+        val clothesError = if (state.selectedClothesIds.isEmpty()) "Select at least one clothes item" else null
+
+        if (namaError != null || temaError != null || catatanError != null || clothesError != null) {
+            state = state.copy(
+                namaError = namaError,
+                temaError = temaError,
+                catatanError = catatanError,
+                clothesError = clothesError
+            )
             return
         }
 
@@ -105,6 +123,7 @@ class OutfitFormViewModel(
         val outfit = Outfit(
             nama = state.nama.trim(),
             tema = tema,
+            // Catatan kosong dikirim sebagai null
             catatan = state.catatan.trim().ifBlank { null }
         )
         val clothesIds = state.selectedClothesIds.toList()

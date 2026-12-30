@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 // Isi form jadwal dan statusnya
 data class ScheduleFormState(
     val tanggal: String = "",          // format yyyy-MM-dd
+    val originalTanggal: String? = null, // tanggal lama saat mode ubah (boleh tetap disimpan walau sudah lewat)
     val acara: String = "",
     val outfitId: Long? = null,
     val catatan: String = "",
@@ -22,6 +23,7 @@ data class ScheduleFormState(
     val tanggalError: String? = null,
     val acaraError: String? = null,
     val outfitError: String? = null,
+    val catatanError: String? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
@@ -34,12 +36,16 @@ class ScheduleFormViewModel(
     private val outfitRepository: OutfitRepository
 ) : ViewModel() {
 
+    // Isi form saat ini
     var state by mutableStateOf(ScheduleFormState())
         private set
 
+    // id jadwal yang sedang diubah (null jika tambah baru)
     private var editId: Long? = null
+    // Penanda supaya data tidak diambil ulang saat layar diputar
     private var loaded = false
 
+    // id null = tambah jadwal, id terisi = ambil data jadwal untuk diubah
     fun load(id: Long?) {
         if (loaded) return
         loaded = true
@@ -53,11 +59,13 @@ class ScheduleFormViewModel(
             }
             var newState = state.copy(outfits = outfits)
 
+            // Kalau mode ubah, isi form dengan data jadwal lama
             if (id != null) {
                 scheduleRepository.getScheduleById(id)
                     .onSuccess { schedule ->
                         newState = newState.copy(
                             tanggal = schedule.tanggal,
+                            originalTanggal = schedule.tanggal,
                             acara = schedule.acara,
                             outfitId = schedule.outfitId,
                             catatan = schedule.catatan.orEmpty()
@@ -69,29 +77,44 @@ class ScheduleFormViewModel(
         }
     }
 
+    // Dipanggil saat tanggal dipilih dari kalender
     fun onTanggalChange(value: String) {
         state = state.copy(tanggal = value, tanggalError = null)
     }
 
+    // Dipanggil saat kolom acara diketik
     fun onAcaraChange(value: String) {
         state = state.copy(acara = value, acaraError = null)
     }
 
+    // Dipanggil saat outfit dipilih dari dropdown
     fun onOutfitChange(outfit: Outfit) {
         state = state.copy(outfitId = outfit.id, outfitError = null)
     }
 
+    // Dipanggil saat kolom catatan diketik (catatan boleh kosong)
     fun onCatatanChange(value: String) {
-        state = state.copy(catatan = value)
+        state = state.copy(catatan = value, catatanError = null)
     }
 
+    // Cek form, lalu tambah atau ubah jadwal sesuai mode
     fun save() {
-        val tanggalError = Validation.validateRequired(state.tanggal, "Date")
-        val acaraError = Validation.validateRequired(state.acara, "Event")
-        val outfitError = if (state.outfitId == null) "Outfit is required" else null
+        // Cegah klik berulang saat data masih dikirim
+        if (state.isSaving) return
 
-        if (tanggalError != null || acaraError != null || outfitError != null) {
-            state = state.copy(tanggalError = tanggalError, acaraError = acaraError, outfitError = outfitError)
+        // Tanggal tidak boleh lewat (kecuali tanggal lama saat mengubah jadwal)
+        val tanggalError = Validation.validateScheduleDate(state.tanggal, state.originalTanggal)
+        val acaraError = Validation.validateText(state.acara, "Event", Validation.EVENT_MAX)
+        val outfitError = if (state.outfitId == null) "Outfit is required" else null
+        val catatanError = Validation.validateOptional(state.catatan, "Notes", Validation.NOTES_MAX)
+
+        if (tanggalError != null || acaraError != null || outfitError != null || catatanError != null) {
+            state = state.copy(
+                tanggalError = tanggalError,
+                acaraError = acaraError,
+                outfitError = outfitError,
+                catatanError = catatanError
+            )
             return
         }
 

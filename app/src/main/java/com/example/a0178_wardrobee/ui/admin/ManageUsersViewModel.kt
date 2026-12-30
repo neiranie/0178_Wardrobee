@@ -11,12 +11,13 @@ import com.example.a0178_wardrobee.data.repository.UserRepository
 import com.example.a0178_wardrobee.ui.components.ListUiState
 import kotlinx.coroutines.launch
 
-// Logika Manage Users (khusus Admin): lihat semua pengguna dan ubah role
+// Logika Manage Users (khusus Admin): lihat, cari (nama atau email), dan ubah role pengguna
 class ManageUsersViewModel(
     private val userRepository: UserRepository,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
+    // Status daftar (isi data, loading, error). private set: hanya bisa diubah dari ViewModel ini
     var uiState by mutableStateOf(ListUiState<Profile>())
         private set
 
@@ -24,9 +25,26 @@ class ManageUsersViewModel(
     var currentUserId by mutableStateOf<String?>(null)
         private set
 
+    // Kata kunci pencarian yang diketik Admin
+    var searchQuery by mutableStateOf("")
+        private set
+
+    // Daftar yang ditampilkan: pengguna yang nama atau emailnya mengandung kata kunci
+    val filteredItems: List<Profile>
+        get() {
+            val keyword = searchQuery.trim()
+            if (keyword.isEmpty()) return uiState.items
+            return uiState.items.filter {
+                it.nama.contains(keyword, ignoreCase = true) ||
+                        it.email.contains(keyword, ignoreCase = true)
+            }
+        }
+
+    // Pesan singkat untuk ditampilkan sebagai Toast
     var message by mutableStateOf<String?>(null)
         private set
 
+    // Mengambil semua pengguna dari server
     fun loadUsers() {
         viewModelScope.launch {
             currentUserId = authRepository.getUserId()
@@ -35,6 +53,11 @@ class ManageUsersViewModel(
                 .onSuccess { uiState = ListUiState(items = it, isLoading = false) }
                 .onFailure { uiState = uiState.copy(isLoading = false, errorMessage = it.message) }
         }
+    }
+
+    // Menyimpan kata kunci baru, daftar langsung tersaring
+    fun onSearchChange(value: String) {
+        searchQuery = value.take(50)
     }
 
     // Ubah User menjadi Admin, atau Admin menjadi User
@@ -55,6 +78,7 @@ class ManageUsersViewModel(
         }
     }
 
+    // Menghapus pesan setelah Toast ditampilkan, supaya tidak muncul lagi
     fun clearMessage() {
         message = null
     }

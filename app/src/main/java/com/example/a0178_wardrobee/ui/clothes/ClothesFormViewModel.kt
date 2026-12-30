@@ -35,10 +35,13 @@ class ClothesFormViewModel(
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
+    // Isi form saat ini
     var state by mutableStateOf(ClothesFormState())
         private set
 
+    // id pakaian yang sedang diubah (null jika tambah baru)
     private var editId: Long? = null
+    // Penanda supaya data tidak diambil ulang saat layar diputar
     private var loaded = false
 
     // id null = tambah pakaian, id terisi = ambil data pakaian untuk diubah
@@ -71,26 +74,34 @@ class ClothesFormViewModel(
         }
     }
 
+    // Dipanggil saat kolom nama diketik
     fun onNamaChange(value: String) {
-        state = state.copy(nama = value, namaError = null)
+        state = state.copy(nama = value, namaError = null, errorMessage = null)
     }
 
+    // Dipanggil saat kolom warna diketik
     fun onWarnaChange(value: String) {
         state = state.copy(warna = value, warnaError = null)
     }
 
+    // Dipanggil saat kolom ukuran diketik. Huruf otomatis dijadikan kapital, contoh: m -> M
     fun onUkuranChange(value: String) {
-        state = state.copy(ukuran = value, ukuranError = null)
+        state = state.copy(ukuran = value.uppercase(), ukuranError = null)
     }
 
+    // Dipanggil saat kategori dipilih dari dropdown
     fun onCategoryChange(category: Category) {
         state = state.copy(categoryId = category.id, categoryError = null)
     }
 
+    // Cek form, lalu tambah atau ubah pakaian sesuai mode
     fun save() {
-        val namaError = Validation.validateRequired(state.nama, "Name")
-        val warnaError = Validation.validateRequired(state.warna, "Color")
-        val ukuranError = Validation.validateRequired(state.ukuran, "Size")
+        // Cegah klik berulang saat data masih dikirim
+        if (state.isSaving) return
+
+        val namaError = Validation.validateText(state.nama, "Name", Validation.NAME_MAX)
+        val warnaError = Validation.validateColor(state.warna)
+        val ukuranError = Validation.validateSize(state.ukuran)
         val categoryError = if (state.categoryId == null) "Category is required" else null
 
         if (namaError != null || warnaError != null || ukuranError != null || categoryError != null) {

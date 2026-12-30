@@ -16,6 +16,7 @@ data class RegisterRequest(
     val data: RegisterData
 )
 
+// Data tambahan saat Register, berisi nama pengguna
 data class RegisterData(
     val nama: String
 )
@@ -32,6 +33,7 @@ data class AuthResponse(
     val user: AuthUser? = null
 )
 
+// Data akun yang dikirim balik server, id-nya dipakai sebagai id pengguna
 data class AuthUser(
     val id: String,
     val email: String? = null

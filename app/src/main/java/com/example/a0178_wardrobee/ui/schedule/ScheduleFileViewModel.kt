@@ -22,9 +22,11 @@ class ScheduleFileViewModel(
     private val fileManager: ScheduleFileManager
 ) : ViewModel() {
 
+    // Isi file saat ini
     var state by mutableStateOf(ScheduleFileState())
         private set
 
+    // Membaca file jadwal milik pengguna yang sedang login
     fun loadFile() {
         viewModelScope.launch {
             state = ScheduleFileState(isLoading = true)
@@ -36,6 +38,7 @@ class ScheduleFileViewModel(
 
             state = try {
                 val lines = fileManager.readSchedules(userId)
+                // null berarti file belum pernah dibuat (belum pernah klik simpan ke file)
                 if (lines == null) {
                     ScheduleFileState(isLoading = false, errorMessage = "Schedule file not found")
                 } else {

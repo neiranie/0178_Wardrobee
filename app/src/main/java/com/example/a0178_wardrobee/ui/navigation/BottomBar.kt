@@ -1,9 +1,5 @@
 package com.example.a0178_wardrobee.ui.navigation
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
@@ -18,10 +14,12 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.a0178_wardrobee.ui.components.inkTopLine
+import com.example.a0178_wardrobee.ui.theme.Blue600
+import com.example.a0178_wardrobee.ui.theme.White
 
 // Data satu menu di menu bawah
 private data class BottomItem(val route: String, val label: String, val icon: ImageVector)
@@ -34,16 +32,15 @@ private val bottomItems = listOf(
     BottomItem(Routes.PROFILE, "Profile", Icons.Filled.Person)
 )
 
-// Menu bawah berbentuk kapsul biru: Home, Clothes, Outfits, Schedule, Profile
+// Menu bawah: Home, Clothes, Outfits, Schedule, Profile.
+// Lebar penuh, biru, dan ada garis gelap tebal di atasnya (gaya komik).
+// NavigationBar otomatis memberi jarak dari gesture bar HP, jadi ikon tidak tertutup.
 @Composable
 fun BottomBar(currentRoute: String?, onNavigate: (String) -> Unit) {
     NavigationBar(
-        modifier = Modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(32.dp)),
-        containerColor = MaterialTheme.colorScheme.primary,
-        windowInsets = WindowInsets(0, 0, 0, 0)
+        modifier = Modifier.inkTopLine(),
+        containerColor = Blue600,
+        tonalElevation = 0.dp
     ) {
         bottomItems.forEach { item ->
             NavigationBarItem(
@@ -52,11 +49,13 @@ fun BottomBar(currentRoute: String?, onNavigate: (String) -> Unit) {
                 icon = { Icon(item.icon, contentDescription = item.label) },
                 label = { Text(item.label, style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = Color.White,
-                    indicatorColor = Color.White,
-                    unselectedIconColor = Color.White.copy(alpha = 0.7f),
-                    unselectedTextColor = Color.White.copy(alpha = 0.7f)
+                    // Menu yang aktif: ikon biru di dalam kapsul putih, teks putih
+                    selectedIconColor = Blue600,
+                    selectedTextColor = White,
+                    indicatorColor = White,
+                    // Menu yang tidak aktif: putih agak transparan
+                    unselectedIconColor = Color.White.copy(alpha = 0.8f),
+                    unselectedTextColor = Color.White.copy(alpha = 0.8f)
                 )
             )
         }

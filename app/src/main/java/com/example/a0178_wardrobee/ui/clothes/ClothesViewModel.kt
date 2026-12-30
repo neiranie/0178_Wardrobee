@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 // Logika daftar pakaian: lihat, cari berdasarkan nama, dan hapus
 class ClothesViewModel(private val repository: ClothesRepository) : ViewModel() {
 
+    // Status daftar (isi data, loading, error). private set: hanya bisa diubah dari ViewModel ini
     var uiState by mutableStateOf(ListUiState<Clothes>())
         private set
 
@@ -22,11 +23,14 @@ class ClothesViewModel(private val repository: ClothesRepository) : ViewModel() 
     var searchQuery by mutableStateOf("")
         private set
 
+    // Pesan singkat untuk ditampilkan sebagai Toast
     var message by mutableStateOf<String?>(null)
         private set
 
+    // Proses pencarian yang sedang menunggu, dibatalkan jika pengguna mengetik lagi
     private var searchJob: Job? = null
 
+    // Mengambil daftar pakaian sesuai kata kunci pencarian
     fun loadClothes() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true, errorMessage = null)
@@ -46,6 +50,7 @@ class ClothesViewModel(private val repository: ClothesRepository) : ViewModel() 
         }
     }
 
+    // Menghapus pakaian, lalu memuat ulang daftar
     fun deleteClothes(id: Long) {
         viewModelScope.launch {
             repository.deleteClothes(id)
@@ -57,6 +62,7 @@ class ClothesViewModel(private val repository: ClothesRepository) : ViewModel() 
         }
     }
 
+    // Menghapus pesan setelah Toast ditampilkan, supaya tidak muncul lagi
     fun clearMessage() {
         message = null
     }

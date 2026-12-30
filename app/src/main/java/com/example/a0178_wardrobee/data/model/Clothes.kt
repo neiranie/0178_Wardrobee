@@ -14,6 +14,7 @@ data class Clothes(
     val categories: CategoryName? = null
 )
 
+// Hanya nama kategori, untuk ditampilkan di daftar pakaian
 data class CategoryName(
     val nama: String
 )

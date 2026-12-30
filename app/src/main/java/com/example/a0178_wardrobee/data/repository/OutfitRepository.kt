@@ -7,9 +7,11 @@ import com.example.a0178_wardrobee.data.remote.WardrobeApi
 // CRUD Outfit beserta daftar pakaian di dalamnya (tabel outfit_items)
 class OutfitRepository(private val api: WardrobeApi) {
 
+    // Mengambil semua outfit beserta pakaiannya
     suspend fun getOutfits(): Result<List<Outfit>> =
         apiCall("Failed to load outfits") { api.getOutfits() }
 
+    // Mengambil satu outfit untuk diisi ke form ubah
     suspend fun getOutfitById(id: Long): Result<Outfit> =
         apiCall("Failed to load outfit") { api.getOutfits(id = "eq.$id") }
             .mapCatching { it.firstOrNull() ?: throw Exception("Outfit not found") }
@@ -35,6 +37,7 @@ class OutfitRepository(private val api: WardrobeApi) {
         return saveItems(id, clothesIds)
     }
 
+    // Menyimpan daftar pakaian ke tabel outfit_items untuk outfit tertentu
     private suspend fun saveItems(outfitId: Long, clothesIds: List<Long>): Result<Unit> =
         apiCall("Failed to save outfit clothes") {
             api.addOutfitItems(clothesIds.map { OutfitItem(outfitId = outfitId, clothesId = it) })

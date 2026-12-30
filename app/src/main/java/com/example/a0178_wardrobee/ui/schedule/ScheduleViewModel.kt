@@ -12,19 +12,38 @@ import com.example.a0178_wardrobee.data.repository.ScheduleRepository
 import com.example.a0178_wardrobee.ui.components.ListUiState
 import kotlinx.coroutines.launch
 
-// Logika daftar jadwal: lihat, hapus, dan simpan semua jadwal ke file
+// Logika daftar jadwal: lihat, cari (acara atau nama outfit), hapus, dan simpan semua jadwal ke file
 class ScheduleViewModel(
     private val repository: ScheduleRepository,
     private val authRepository: AuthRepository,
     private val fileManager: ScheduleFileManager
 ) : ViewModel() {
 
+    // Status daftar (isi data, loading, error). private set: hanya bisa diubah dari ViewModel ini
     var uiState by mutableStateOf(ListUiState<Schedule>())
         private set
 
+    // Kata kunci pencarian yang diketik pengguna
+    var searchQuery by mutableStateOf("")
+        private set
+
+    // Daftar yang ditampilkan: jadwal yang acara atau nama outfitnya mengandung kata kunci.
+    // Urutan tanggal dari server tetap dipakai.
+    val filteredItems: List<Schedule>
+        get() {
+            val keyword = searchQuery.trim()
+            if (keyword.isEmpty()) return uiState.items
+            return uiState.items.filter {
+                it.acara.contains(keyword, ignoreCase = true) ||
+                        (it.outfits?.nama ?: "").contains(keyword, ignoreCase = true)
+            }
+        }
+
+    // Pesan singkat untuk ditampilkan sebagai Toast
     var message by mutableStateOf<String?>(null)
         private set
 
+    // Mengambil semua jadwal dari server
     fun loadSchedules() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true, errorMessage = null)
@@ -34,6 +53,12 @@ class ScheduleViewModel(
         }
     }
 
+    // Menyimpan kata kunci baru, daftar langsung tersaring
+    fun onSearchChange(value: String) {
+        searchQuery = value.take(50)
+    }
+
+    // Menghapus jadwal, lalu memuat ulang daftar
     fun deleteSchedule(id: Long) {
         viewModelScope.launch {
             repository.deleteSchedule(id)
@@ -72,6 +97,7 @@ class ScheduleViewModel(
         }
     }
 
+    // Menghapus pesan setelah Toast ditampilkan, supaya tidak muncul lagi
     fun clearMessage() {
         message = null
     }

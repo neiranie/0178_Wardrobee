@@ -29,6 +29,7 @@ data class ScheduleItem(
     val clothes: ClothesNameOnly? = null
 )
 
+// Hanya nama pakaian, untuk ditampilkan di jadwal dan file
 data class ClothesNameOnly(
     val nama: String
 )

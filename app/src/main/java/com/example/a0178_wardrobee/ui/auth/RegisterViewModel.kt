@@ -22,26 +22,34 @@ data class RegisterUiState(
     val isSuccess: Boolean = false
 )
 
+// Logika halaman Register
 class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
+    // Isi form Register saat ini, diubah lewat fungsi di bawah
     var uiState by mutableStateOf(RegisterUiState())
         private set
 
+    // Dipanggil setiap kali kolom nama diketik, error ikut dihapus
     fun onNamaChange(value: String) {
         uiState = uiState.copy(nama = value, namaError = null, errorMessage = null)
     }
 
+    // Dipanggil setiap kali kolom email diketik, error ikut dihapus
     fun onEmailChange(value: String) {
         uiState = uiState.copy(email = value, emailError = null, errorMessage = null)
     }
 
+    // Dipanggil setiap kali kolom password diketik, error ikut dihapus
     fun onPasswordChange(value: String) {
         uiState = uiState.copy(password = value, passwordError = null, errorMessage = null)
     }
 
-    // Cek form, lalu daftarkan akun baru (role otomatis User)
+    // Cek form (nama, email, password), lalu daftarkan akun baru (role otomatis User)
     fun register() {
-        val namaError = Validation.validateName(uiState.nama)
+        // Cegah klik berulang saat proses register masih berjalan
+        if (uiState.isLoading) return
+
+        val namaError = Validation.validatePersonName(uiState.nama)
         val emailError = Validation.validateEmail(uiState.email)
         val passwordError = Validation.validatePassword(uiState.password)
 

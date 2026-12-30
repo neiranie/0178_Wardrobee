@@ -1,17 +1,31 @@
 package com.example.a0178_wardrobee.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Warna utama aplikasi (nuansa biru)
-val Blue500 = Color(0xFF5B8DEF)   // biru utama: tombol, menu bawah, header
-val Blue700 = Color(0xFF3D6FD8)   // biru lebih gelap: gradasi header
-val Blue200 = Color(0xFFB9D0FA)   // biru muda: garis dan tanda
-val Blue100 = Color(0xFFDCE8FF)   // biru sangat muda: latar chip
-val Blue50 = Color(0xFFEEF4FF)    // latar belakang layar
+// ===== Warna biru (warna utama aplikasi) =====
+val Blue600 = Color(0xFF3F5BD9)   // biru utama: tombol, header, menu bawah, ikon aktif
+val Blue700 = Color(0xFF2E45B5)   // biru gelap: teks di atas biru muda, ujung gradasi header
+val Blue400 = Color(0xFF5570E3)   // biru sedikit terang: awal gradasi header
+val Blue100 = Color(0xFFBFD4FF)   // biru muda: kotak ikon, chip, pilihan yang aktif
+val BlueSoft = Color(0xFFE3ECFF)  // biru sangat muda: tombol nonaktif dan data lama (jadwal lewat)
+val Blue50 = Color(0xFFF3F7FF)    // latar belakang semua layar
 
-// Warna teks dan status
-val TextDark = Color(0xFF1F2A44)
-val TextGray = Color(0xFF8A94A6)
-val ErrorRed = Color(0xFFE5484D)
-val SuccessGreen = Color(0xFF2EAD6B)
-val SuccessGreenLight = Color(0xFFDDF5E8)
+// ===== Warna permukaan =====
+val White = Color(0xFFFFFFFF)     // kartu, dialog, dan kolom form
+val FieldFill = Color(0xFFFFFFFF) // isi kolom form
+val BorderSoft = Color(0xFFBFD4FF) // garis pemisah tipis antar menu
+
+// ===== Warna garis komik dan teks =====
+val Ink = Color(0xFF17214D)       // garis tepi tebal dan bayangan gaya komik
+val TextDark = Color(0xFF17214D)  // judul dan isi utama
+val TextGray = Color(0xFF4E5A85)  // keterangan (abu kebiruan, tetap jelas dibaca di atas putih)
+
+// ===== Warna merah =====
+// Dipakai untuk tombol dan ikon hapus, serta pesan error di form
+val ErrorRed = Color(0xFFD6304A)
+val ErrorRedLight = Color(0xFFFFE1E6)
+
+// ===== Gradasi =====
+// Gradasi header di semua layar (atas ke bawah), dibuat halus supaya tetap terlihat biru utama
+val HeaderGradient = Brush.verticalGradient(listOf(Blue400, Blue600))

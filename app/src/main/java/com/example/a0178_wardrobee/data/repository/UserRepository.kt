@@ -8,6 +8,7 @@ import com.example.a0178_wardrobee.data.remote.WardrobeApi
 // dan mengubah role, dan Admin tidak bisa mengubah role akunnya sendiri.
 class UserRepository(private val api: WardrobeApi) {
 
+    // Mengambil semua pengguna, diurutkan dari yang paling lama terdaftar
     suspend fun getAllUsers(): Result<List<Profile>> =
         apiCall("Failed to load users") { api.getAllProfiles() }
 

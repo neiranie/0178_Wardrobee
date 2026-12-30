@@ -1,23 +1,21 @@
 package com.example.a0178_wardrobee.ui.schedule
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,11 +24,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0178_wardrobee.data.model.Schedule
 import com.example.a0178_wardrobee.ui.AppViewModelProvider
+import com.example.a0178_wardrobee.ui.components.AddFab
 import com.example.a0178_wardrobee.ui.components.AppTopBar
 import com.example.a0178_wardrobee.ui.components.Chip
 import com.example.a0178_wardrobee.ui.components.ConfirmDialog
@@ -38,11 +40,21 @@ import com.example.a0178_wardrobee.ui.components.EmptyState
 import com.example.a0178_wardrobee.ui.components.ErrorState
 import com.example.a0178_wardrobee.ui.components.ItemCard
 import com.example.a0178_wardrobee.ui.components.LoadingState
+import com.example.a0178_wardrobee.ui.components.PrimaryButton
+import com.example.a0178_wardrobee.ui.components.SearchField
+import com.example.a0178_wardrobee.ui.components.SecondaryButton
 import com.example.a0178_wardrobee.ui.components.ShowMessage
+import com.example.a0178_wardrobee.ui.theme.Blue100
+import com.example.a0178_wardrobee.ui.theme.Blue600
+import com.example.a0178_wardrobee.ui.theme.BlueSoft
+import com.example.a0178_wardrobee.ui.theme.Dimens
+import com.example.a0178_wardrobee.ui.theme.Ink
+import com.example.a0178_wardrobee.ui.theme.TextDark
+import com.example.a0178_wardrobee.ui.theme.TextGray
 import com.example.a0178_wardrobee.util.Formatters
 
 // Layar daftar jadwal outfit (menu bawah: Schedule).
-// Ada tombol untuk menyimpan jadwal ke file dan membuka file tersebut.
+// Ada kolom pencarian (acara atau nama outfit), serta tombol untuk menyimpan jadwal ke file dan membacanya lagi.
 @Composable
 fun ScheduleScreen(
     onAdd: () -> Unit,
@@ -58,73 +70,111 @@ fun ScheduleScreen(
     ShowMessage(viewModel.message, viewModel::clearMessage)
 
     Scaffold(
-        topBar = { AppTopBar(title = "Schedule") },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Filled.Add, contentDescription = "Add Schedule")
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.background
+        topBar = { AppTopBar(title = "Schedule", subtitle = "Plan what to wear") },
+        floatingActionButton = { AddFab(onClick = onAdd, contentDescription = "Add Schedule") }
     ) { padding ->
+        // Daftar yang tampil (sudah disaring sesuai kata kunci)
+        val shown = viewModel.filteredItems
+
         Column(modifier = Modifier.padding(padding)) {
-            // Tombol simpan ke file dan buka file
-            Row(modifier = Modifier.padding(horizontal = 16.dp)) {
-                OutlinedButton(
+            // Tombol simpan ke file dan baca file
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
+                modifier = Modifier.padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = Dimens.ScreenPadding
+                )
+            ) {
+                PrimaryButton(
+                    text = "Save to File",
                     onClick = viewModel::saveToFile,
-                    shape = RoundedCornerShape(14.dp),
+                    enabled = state.items.isNotEmpty(),
                     modifier = Modifier.weight(1f)
-                ) { Text("Save to File") }
-                Spacer(modifier = Modifier.width(8.dp))
-                OutlinedButton(
+                )
+                SecondaryButton(
+                    text = "Read from File",
                     onClick = onOpenFile,
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
-                ) { Text("Open File") }
+                )
             }
+
+            // Kolom pencarian berdasarkan acara atau nama outfit
+            SearchField(
+                value = viewModel.searchQuery,
+                onValueChange = viewModel::onSearchChange,
+                placeholder = "Search event or outfit",
+                modifier = Modifier.padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = Dimens.ItemSpacing
+                )
+            )
 
             when {
                 state.isLoading -> LoadingState()
                 state.errorMessage != null -> ErrorState(state.errorMessage, viewModel::loadSchedules)
-                state.items.isEmpty() -> EmptyState("No schedules yet")
+                state.items.isEmpty() -> EmptyState(
+                    icon = Icons.Filled.DateRange,
+                    title = "No schedules yet",
+                    message = "Tap + to plan an outfit for a date"
+                )
+                // Ada jadwal, tetapi tidak ada yang cocok dengan kata kunci
+                shown.isEmpty() -> EmptyState(
+                    icon = Icons.Filled.Search,
+                    title = "No results found",
+                    message = "Try another event or outfit name"
+                )
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(
+                        start = Dimens.ScreenPadding,
+                        end = Dimens.ScreenPadding,
+                        top = Dimens.ItemSpacing,
+                        bottom = Dimens.ListBottomPadding
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
                 ) {
-                    items(state.items, key = { it.id ?: 0L }) { schedule ->
+                    items(shown, key = { it.id ?: 0L }) { schedule ->
+                        val isPast = schedule.tanggal < today
                         ItemCard(
                             title = schedule.acara,
                             subtitle = Formatters.displayDate(schedule.tanggal),
+                            leading = { DateBadge(date = schedule.tanggal, isPast = isPast) },
                             onEdit = { schedule.id?.let(onEdit) },
-                            onDelete = { deleting = schedule },
-                            modifier = Modifier.fillMaxWidth()
+                            onDelete = { deleting = schedule }
                         ) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Chip(text = schedule.outfits?.nama ?: "-")
-                                // Tanda untuk jadwal hari ini
-                                if (schedule.tanggal == today) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Chip(
+                                // Tanda status jadwal: hari ini, besok, atau sudah lewat
+                                when {
+                                    schedule.tanggal == today -> Chip(
                                         text = "Today",
-                                        background = MaterialTheme.colorScheme.primary,
-                                        textColor = MaterialTheme.colorScheme.onPrimary
+                                        background = Blue600,
+                                        textColor = Color.White
                                     )
+                                    schedule.tanggal == Formatters.tomorrow() -> Chip(text = "Tomorrow")
+                                    isPast -> Chip(text = "Past", background = BlueSoft, textColor = TextGray)
                                 }
                             }
                             val clothes = schedule.outfits?.clothesNames.orEmpty()
                             if (clothes.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = clothes,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = TextGray,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (!schedule.catatan.isNullOrBlank()) {
                                 Text(
                                     text = schedule.catatan,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = TextGray,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -137,12 +187,37 @@ fun ScheduleScreen(
     deleting?.let { schedule ->
         ConfirmDialog(
             title = "Delete Schedule",
-            message = "Delete schedule \"${schedule.acara}\"?",
+            message = "Delete schedule \"${schedule.acara}\" on ${Formatters.displayDate(schedule.tanggal)}?",
             onConfirm = {
                 schedule.id?.let(viewModel::deleteSchedule)
                 deleting = null
             },
             onDismiss = { deleting = null }
+        )
+    }
+}
+
+// Kotak tanggal di kiri kartu jadwal, contoh: 30 / DEC.
+// Biru muda untuk jadwal yang akan datang, biru sangat pucat kalau tanggal sudah lewat.
+@Composable
+private fun DateBadge(date: String, isPast: Boolean) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .size(Dimens.IconBoxSize + 6.dp)
+            .background(if (isPast) BlueSoft else Blue100, Dimens.IconBoxShape)
+            .border(Dimens.BorderWidth, Ink, Dimens.IconBoxShape)
+    ) {
+        Text(
+            text = Formatters.dayOfMonth(date),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (isPast) TextGray else TextDark
+        )
+        Text(
+            text = Formatters.monthShort(date),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (isPast) TextGray else Blue600
         )
     }
 }
